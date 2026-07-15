@@ -11,6 +11,10 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
+    env:
+      # Make every uv command target the matrix interpreter, so `uv run` does not
+      # rebuild the environment against a different Python and drop dev deps.
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -21,13 +25,13 @@ jobs:
         run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --extra dev --python ${{ matrix.python-version }}
+        run: uv sync --extra dev
 
       - name: Ruff
-        run: uv run ruff check .
+        run: uv run --extra dev ruff check .
 
       - name: Mypy
-        run: uv run mypy
+        run: uv run --extra dev mypy
 
       - name: Tests
-        run: uv run pytest -q --cov --cov-report=term-missing
+        run: uv run --extra dev pytest -q --cov --cov-report=term-missing
