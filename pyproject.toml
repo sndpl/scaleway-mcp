@@ -1,0 +1,84 @@
+[project]
+name = "scaleway-mcp"
+version = "0.1.0"
+description = "A comprehensive Model Context Protocol (MCP) server for the Scaleway cloud platform."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "scaleway-mcp contributors" }]
+keywords = ["mcp", "scaleway", "cloud", "llm", "ai", "fastmcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "fastmcp>=3.4,<4",
+    # Upper bound: instances/kubernetes rely on SDK-internal methods (_create_server,
+    # _get_cluster_kube_config) that could change across a major version.
+    "scaleway-async>=2.6,<3",
+    "aioboto3>=13",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[project.urls]
+Homepage = "https://github.com/sndpl/scaleway-mcp"
+Repository = "https://github.com/sndpl/scaleway-mcp"
+Issues = "https://github.com/sndpl/scaleway-mcp/issues"
+
+[project.scripts]
+scaleway-mcp = "scaleway_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scaleway_mcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["scaleway_mcp"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W", "C4", "SIM"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.10"
+packages = ["scaleway_mcp"]
+mypy_path = "src"
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["aioboto3.*", "aiobotocore.*", "botocore.*"]
+ignore_missing_imports = true
